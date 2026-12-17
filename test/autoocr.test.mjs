@@ -17,6 +17,8 @@ import { test } from 'node:test'
 // 必须在 import 插件之前设置：插件在模块顶层用 os.homedir() 计算缓存目录。
 const HOME = mkdtempSync(join(tmpdir(), 'dsh-ocr-home-'))
 process.env.HOME = HOME
+// Windows 上 os.homedir() 读的是 USERPROFILE，只设 HOME 会写到真实家目录里去。
+process.env.USERPROFILE = HOME
 /**
  * 每个 host 一个独立缓存目录。
  *
@@ -405,14 +407,14 @@ test('ocr_image: 展开 ~（模型很自然会传 ~/… 路径）', needsPeer, a
   const tool = host.tools.find(t => t.name === 'ocr_image')
   const result = await tool.execute({ path: '~/definitely-not-here-xyz.png' })
   assert.ok(!String(result.error).includes('：~/'), `报错里不该留着波浪号：${result.error}`)
-  assert.match(result.error ?? '', /图片文件不存在：\//, '应报展开后的绝对路径')
+  assert.match(result.error ?? '', /图片文件不存在：([A-Za-z]:[\\/]|\/)/, '应报展开后的绝对路径')
 })
 
 test('ocr_image: ref 里塞了路径也当路径处理（容错）', needsPeer, async () => {
   const host = createHost()
   const tool = host.tools.find(t => t.name === 'ocr_image')
   const result = await tool.execute({ ref: '~/nope-xyz.png' })
-  assert.match(result.error ?? '', /图片文件不存在：\//, '带分隔符的 ref 应按路径处理')
+  assert.match(result.error ?? '', /图片文件不存在：([A-Za-z]:[\\/]|\/)/, '带分隔符的 ref 应按路径处理')
 })
 
 test('ocr_image: 两个参数都不给时明确要一个', needsPeer, async () => {

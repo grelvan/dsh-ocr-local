@@ -2,6 +2,40 @@
 
 All notable changes to this project are documented in this file.
 
+## [0.5.2] - 2026-12-17
+
+### 修复
+
+- **适配 DSH 0.3.0-rc.3**（npm 上 `@deepseek-ai/dsh` 的 `latest` / `next` 已指向它）。
+  按 0.5.1 的老路子会再次被判不兼容：`peerDependencies` 上界停在 `<0.3.0-0`，
+  而 0.3.0-rc.3 单看 semver 就越界了。
+  - **真因仍是版本门槛，不是 API 断裂**。逐项核对 0.3.0-rc.3 的包定义，插件用到的入口
+    全部存续且签名未变：`defineTool` / `ctx.tools.register`、`llm.resolveModelInfo`、
+    `ctx.agents.get|list`、`agent.inject`、`session/event` 及其 `user/message`、
+    `model/selection` 事件。0.3.0 新增的 `ToolDefinition.host`（默认「只在本机跑」）
+    对本地 OCR 正是想要的语义，故不声明——声明了反而会踢掉 0.2.x。
+  - **修法**：peer 上界抬到 `<0.4.0-0`，并新增
+    `"engines": { "dsh": ">=0.1.5-rc.1 <0.4.0-0" }`。新版加载器**优先**读
+    `engines.dsh`，只在这一格缺失时才回退去看 `@deepseek-ai/dsh*` 的 peer 范围；
+    以后宿主再发版，只要落在同一大版本里就不必再改 peer 元数据。
+  - **这次不只靠读代码**：在真实 `cordis@4.2.1` + `@deepseek-ai/dsh-tools@0.3.0-rc.3`
+    + 原生工具根注册表的环境里把插件装载起来，确认两个工具在 `ctx.tools.getAll()`
+    里可见、参数 schema 编译正常、`execute` 能跑、返回值过声明式 schema、`render`
+    出文本块——全绿。
+  - **回归护栏**：新增 `test/host-api.test.mjs`，把「工具定义能被当前 dsh-tools 接受、
+    输出 schema 接受规范返回值、render 产出文本块」钉成用例；CI 改为
+    `0.2.0-rc.2` / `0.3.0-rc.3` 双版本矩阵，并在打包校验里要求 `engines.dsh` 存在。
+  - 文档：README 里「npm 的 `latest` 停在 0.1.5-rc.1」这段已经过期——`latest` 与
+    `next` 同为 `0.3.0-rc.3`，而 `alpha` 反而是更旧的 `0.3.0-alpha.1`（`npx` 那行
+    也同步改成 `@latest`），并补了「版本要求」一节。
+
+### 测试
+
+- **两个用例在 Windows 上必红**：断言写的是 POSIX 绝对路径（`图片文件不存在：/…`），
+  而 `~` 展开后是 `C:\Users\…`。正则改为 `([A-Za-z]:[\\/]|\/)`。
+- **测试会写到真实家目录**：只设了 `HOME`，但 Windows 的 `os.homedir()` 读
+  `USERPROFILE`，缓存目录因此落到 `C:\Users\<你>` 下。两个测试文件现在同时设两者。
+
 ## [0.5.1] - 2026-10-21
 
 ### 修复
