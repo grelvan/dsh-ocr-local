@@ -29,6 +29,13 @@
  *    placeholder before it reaches the wire. See `installAdmissionBridge`.
  *
  * Loaded via cordis.patch.yml; zero runtime dependencies (node builtins).
+ *
+ * Compatibility: DSH >=0.1.5-rc.1 <0.4.0-0 (declared in package.json
+ * `engines.dsh`, which the loader prefers over the peer ranges). The entry
+ * points used here — `defineTool` / `ctx.tools.register`,
+ * `llm.resolveModelInfo`, `ctx.agents.get|list`, `agent.inject`,
+ * `session/event` + `user/message` / `model/selection` — are unchanged from
+ * 0.2.x through 0.3.0-rc.3; `test/host-api.test.mjs` pins that contract.
  */
 import { execFile } from 'node:child_process'
 import { createHash, randomUUID } from 'node:crypto'
@@ -567,8 +574,8 @@ function registerAutoOcr(ctx, config = {}, bridge = {}) {
         text: '用户附上了图片，当前模型不支持图片输入，图片已保存到本地缓存。'
           + '请用 ocr_image 工具读取其中的文字：\n' + paths.join('\n'),
       }],
-      // session format v4 只接受 producer-owned 的 source kind：`kind: 'plugin'`
-      // 是已下线的 wrapper 写法，写入时会被编码器的准入校验拒绝
+      // session format v4 及以后（v5 同规）只接受 producer-owned 的 source kind：
+      // `kind: 'plugin'` 是已下线的 wrapper 写法，写入时会被编码器的准入校验拒绝
       // （`format v4 message requires a producer-owned source kind`），
       // 注入随之丢失、本轮失败。kind 自带产出来源，故不再单列 `plugin` 字段——
       // 这与 harness 的 v3→v4 迁移给未注册插件生成的写法一致。

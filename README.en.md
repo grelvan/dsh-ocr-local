@@ -140,15 +140,21 @@ points — **pick whichever matches what you have** (the commands below assume o
 | `dsh` is on your PATH | `dsh plugin …` |
 | Inside the harness source repo (`pnpm dsh` is a repo script) | `cd <repo> && pnpm dsh plugin …` |
 | Same, but prefer the built output over tsx | `cd <repo> && node apps/cli/lib/bin.js plugin …` |
-| Use the CLI package published on npm | `npx -y @deepseek-ai/dsh@alpha plugin …` |
+| Use the CLI package published on npm | `npx -y @deepseek-ai/dsh@latest plugin …` |
 
 > ⚠️ **Two things that commonly get you stuck**:
-> 1. `npx -y @deepseek-ai/dsh` without a version tag may fail to launch — the npm
->    package's `latest` tag sits on the prerelease `0.1.5-rc.1`, while the source repo
->    is already `0.1.6-alpha.1`. Either pass `@alpha` explicitly or use the source-repo
->    entry point; **keep the version aligned with your profile**.
+> 1. `npx -y @deepseek-ai/dsh` now resolves to the newest release (`latest` and `next`
+>    are both `0.3.0-rc.3`; `alpha` is the *older* `0.3.0-alpha.1`, so don't reach for
+>    it). **Keep the version aligned with the one your profile runs** — the plugin
+>    declares `>=0.1.5-rc.1 <0.4.0-0` (see “Version requirement” below).
 > 2. `dsh plugin` forwards through `pnpm`, so **`pnpm` must be on your PATH**
 >    (otherwise it reports `pnpm not found on PATH`).
+
+**Version requirement**: the package declares `engines.dsh: >=0.1.5-rc.1 <0.4.0-0`
+(newer DSH reads that first; older builds fall back to the `@deepseek-ai/dsh*` peer
+ranges). A DSH outside that range marks the plugin incompatible — the settings page
+turns red and the toggle is disabled. The full suite (`npm test`) currently passes on
+**0.2.0-rc.2** and **0.3.0-rc.3**.
 
 Install the published version:
 

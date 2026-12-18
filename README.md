@@ -120,13 +120,18 @@ DSH 的 profile 互相隔离，插件要装到**你要用的那个 profile**（W
 | PATH 里有 `dsh` 命令 | `dsh plugin …` |
 | 在 harness 源码仓库里（`pnpm dsh` 是仓库自带脚本） | `cd <仓库> && pnpm dsh plugin …` |
 | 同上，想走构建产物、不起 tsx | `cd <仓库> && node apps/cli/lib/bin.js plugin …` |
-| 直接用 npm 上发布的 CLI 包 | `npx -y @deepseek-ai/dsh@alpha plugin …` |
+| 直接用 npm 上发布的 CLI 包 | `npx -y @deepseek-ai/dsh@latest plugin …` |
 
 > ⚠️ **两点容易卡住**：
-> 1. `npx -y @deepseek-ai/dsh` 不带版本标签可能调不起来——npm 上这个包的 `latest` 停在预发布
->    的 `0.1.5-rc.1`（而源码仓库已经是 `0.1.6-alpha.1`）。要么显式写 `@alpha`，要么直接用源码
->    仓库的入口；**版本最好与你的 profile 保持一致**。
+> 1. `npx -y @deepseek-ai/dsh` 现在解析到的就是最新版（`latest` 与 `next` 同为
+>    `0.3.0-rc.3`；`alpha` 反而是更旧的 `0.3.0-alpha.1`，别乱加）。**版本最好与你
+>    profile 里跑的一致**——插件要求 `>=0.1.5-rc.1 <0.4.0-0`（见下方「版本要求」）。
 > 2. `dsh plugin` 内部靠 `pnpm` 转发，**PATH 里必须有 pnpm**（缺了会报 `pnpm not found on PATH`）。
+
+**版本要求**：插件在 `package.json` 里声明了 `engines.dsh: >=0.1.5-rc.1 <0.4.0-0`
+（新版 DSH 优先读它，旧版则看 `@deepseek-ai/dsh*` 的 peer 范围）。超出这个范围的
+DSH 会把插件判为不兼容——设置页标红、开关被禁。当前已在 **0.2.0-rc.2** 与
+**0.3.0-rc.3** 上跑通全量测试（`npm test`）。
 
 装 npm 上的稳定版：
 
